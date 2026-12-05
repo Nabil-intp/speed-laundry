@@ -1,42 +1,65 @@
-# SPEED LAUNDRY (Tahap 1) — Laravel 11 + MySQL
+# SPEED LAUNDRY
 
-Paket ini adalah file yang **ditimpa/ditambahkan** ke instalasi Laravel baru.
+Aplikasi web manajemen laundry berbasis Laravel dan MySQL. Dibuat sebagai Tugas Pengganti UTS mata kuliah Pemrograman Web.
 
-## Instalasi
-1. Siapkan PHP >= 8.2, Composer, MySQL (XAMPP/Laragon boleh).
-2. `composer create-project laravel/laravel speed-laundry` lalu `cd speed-laundry`
-3. Salin isi folder paket ini (app, database, resources, routes) ke proyek, timpa jika diminta.
-4. Buat database MySQL kosong: `speed_laundry`.
-5. Salin `.env.example` ke `.env`, lalu atur `DB_CONNECTION=mysql`, `DB_DATABASE=speed_laundry`, `DB_USERNAME`, `DB_PASSWORD` (jangan upload `.env` ke GitHub).
-6. Edit `app/Models/User.php`: tambahkan `'role'` ke `$fillable`.
-7. Edit `bootstrap/app.php`, di dalam `->withMiddleware(...)`:
-   `$middleware->alias(['role' => \App\Http\Middleware\RoleMiddleware::class]);`
-8. `php artisan key:generate`
-9. `php artisan migrate --seed`
-10. `php artisan serve` → buka http://127.0.0.1:8000
+## Deskripsi
+SPEED LAUNDRY membantu pengelolaan usaha laundry: pencatatan pelanggan, layanan dan harga, transaksi, pembayaran, pemantauan status pengerjaan, serta laporan pendapatan.
 
-## Akun awal
-- Admin: admin@speedlaundry.test / password
-- Kasir: kasir@speedlaundry.test / password
-(Segera ganti password setelah login.)
+## Fitur Utama
+- Login dan logout (Laravel authentication), password di-hash, dua role: **Admin** dan **Kasir**.
+- Dashboard dengan statistik, status laundry, transaksi terbaru, dan grafik pendapatan bulanan dari data asli database.
+- CRUD **Pelanggan** (cari, pagination), **Layanan** (Admin), **Transaksi** (kode otomatis, subtotal otomatis, cari kode, filter status), **Pembayaran** (status DP/Lunas otomatis, sisa tagihan), **Pengguna** (Admin).
+- Laporan transaksi dan pembayaran dengan filter tanggal dan tampilan cetak.
+- Profil pengguna, modal konfirmasi hapus, validasi form berbahasa Indonesia.
+- Keamanan: CSRF, middleware `auth`, middleware `role`, validasi input, Eloquent ORM.
 
-## Status
-Semua tahap selesai: 5 modul CRUD, dashboard, laporan + cetak, profil, role, validasi bahasa Indonesia.
-Langkah akhir: uji manual semua fitur, lalu upload ke GitHub tanpa .env.
+## Teknologi
+Laravel (PHP 8.3), MySQL, Blade, Bootstrap 5, Bootstrap Icons, Chart.js.
 
-## Cara penggunaan singkat
-- **Admin**: semua menu. **Kasir**: Pelanggan, Transaksi, Pembayaran, Laporan, Profil.
-- Alur: tambah Pelanggan → (Admin) atur Layanan → buat Transaksi → catat Pembayaran (status DP/Lunas otomatis) → ubah status pengerjaan → lihat Laporan dan cetak.
-- Upload ke GitHub: pastikan `.env` ada di `.gitignore` (default Laravel sudah).
+## Tabel dan Relasi
+`users`, `customers`, `services`, `transactions`, `payments`.
+Customer 1-N Transaction, Service 1-N Transaction, Transaction 1-N Payment.
 
-## Pengaturan akhir
-1. Di `.env` lokal: `APP_NAME="SPEED LAUNDRY"`, `APP_LOCALE=id`, `APP_FALLBACK_LOCALE=id`, `APP_TIMEZONE` boleh diatur ke `Asia/Jakarta` di `config/app.php`.
-2. File `lang/id/validation.php` sudah disediakan (pesan validasi bahasa Indonesia).
-3. `.env.example` bawaan Laravel berisi nilai kosong/default; **jangan** mengisinya dengan password asli. `.env` sudah masuk `.gitignore` bawaan Laravel.
-4. Cek sebelum push: `git status` tidak boleh menampilkan `.env`.
+## Cara Menjalankan
+1. Pasang PHP 8.2+, Composer, dan MySQL (mis. XAMPP).
+2. Clone repository lalu masuk ke foldernya:
+   ```
+   git clone <link-repository>
+   cd <nama-folder>
+   composer install
+   ```
+3. Salin `.env.example` menjadi `.env`, lalu atur database:
+   ```
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=speed_laundry
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+4. Buat database kosong `speed_laundry` di phpMyAdmin.
+5. Jalankan:
+   ```
+   php artisan key:generate
+   php artisan migrate --seed
+   php artisan serve
+   ```
+6. Buka `http://127.0.0.1:8000`.
 
-## Struktur view
-`layouts/app` (halaman utama) memakai `partials/sidebar`, `partials/navbar`, `partials/footer`; `layouts/auth` dipakai halaman login; `partials/hapus` adalah modal konfirmasi hapus yang dipakai semua modul.
+## Akun Awal (dari seeder)
+| Role  | Email                    | Password |
+|-------|--------------------------|----------|
+| Admin | admin@speedlaundry.test  | password |
+| Kasir | kasir@speedlaundry.test  | password |
 
-## Daftar uji manual
-Login admin dan kasir → CRUD tiap modul → hitung subtotal → catat DP lalu pelunasan → cek status di dashboard → laporan + cetak → akses `/users` sebagai kasir (harus 403).
+Ganti password setelah login pertama (menu Profil). Akun ini hanya untuk pengembangan lokal.
+
+## Hak Akses
+- **Admin**: seluruh menu.
+- **Kasir**: Pelanggan, Transaksi, Pembayaran, Laporan, Profil.
+
+## Anggota Kelompok
+| Nama | NIM | Kelas |
+|------|-----|-------|
+| [Nabil Ma'ruf Basalamah] | [10124086] | [IF-3] |
+| [Defrian] | [10124107] | [IF-3] |
